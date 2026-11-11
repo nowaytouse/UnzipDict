@@ -604,7 +604,7 @@ class UnzipEngine: ObservableObject {
                 updateTask(task)
                 totalSuccess += 1
                 if !password.isEmpty { recordSuccess(password: password) }
-                log(.success, "\(task.fileName) - 密码: \(password.isEmpty ? "无" : password) [第\(index+1)次尝试]")
+                log(.success, "\(task.fileName) - 解压成功 [第\(index+1)次尝试]")
                 
                 // 更新会话统计
                 updateSessionStats(success: true, duration: task.endTime!.timeIntervalSince(task.startTime!))
@@ -675,37 +675,6 @@ class UnzipEngine: ObservableObject {
         // 限制日志数量
         if logs.count > 500 {
             logs.removeLast()
-        }
-        
-        // 写入文件
-        writeLogToFile(entry)
-    }
-    
-    private func writeLogToFile(_ entry: LogEntry) {
-        let formatter = DateFormatter()
-        // 兼容原作者日志格式: 2025-06-10--13:02:14 -> 消息
-        formatter.dateFormat = "yyyy-MM-dd--HH:mm:ss"
-        let line = "\(formatter.string(from: entry.timestamp)) -> \(entry.message)\n"
-        
-        let url = getPasswordsFileURL().deletingLastPathComponent().appendingPathComponent("log.txt")
-        if let handle = try? FileHandle(forWritingTo: url) {
-            handle.seekToEndOfFile()
-            handle.write(line.data(using: .utf8)!)
-            handle.closeFile()
-        } else {
-            try? line.write(to: url, atomically: true, encoding: .utf8)
-        }
-    }
-    
-    // 启动时列举密码 (原作者功能)
-    func logPasswordList() {
-        log(.info, "----------列举密码----------")
-        for entry in passwords.prefix(20) {
-            let countStr = String(format: "%06d", entry.successCount)
-            log(.info, " 密码使用次数:\(countStr) : \(entry.password)")
-        }
-        if passwords.count > 20 {
-            log(.info, " ... 还有 \(passwords.count - 20) 个密码")
         }
     }
     

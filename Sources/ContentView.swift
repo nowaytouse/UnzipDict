@@ -170,7 +170,7 @@ struct GlassDropZone: View {
             VStack(spacing: 6) {
                 Image(systemName: isDragging ? "arrow.down.circle.fill" : "arrow.down.doc")
                     .font(.system(size: 26, weight: .light))
-                    .foregroundStyle(isDragging ? .blue : .secondary)
+                    .foregroundStyle(isDragging ? AnyShapeStyle(Color.blue) : AnyShapeStyle(.secondary))
                     .symbolEffect(.bounce, value: isDragging)
 
                 Text("拖放压缩文件")
@@ -293,7 +293,7 @@ struct StatItem: View {
         VStack(spacing: 1) {
             Text("\(value)")
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(value > 0 ? color : .quaternary)
+                .foregroundStyle(value > 0 ? AnyShapeStyle(color) : AnyShapeStyle(.quaternary))
                 .contentTransition(.numericText())
             Text(label)
                 .font(.system(size: 9))
@@ -616,7 +616,7 @@ struct PasswordListView: View {
                 Toggle(isOn: $isOneTime) {
                     Image(systemName: isOneTime ? "flame.fill" : "flame")
                         .font(.system(size: 11))
-                        .foregroundStyle(isOneTime ? .orange : .tertiary)
+                        .foregroundStyle(isOneTime ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
                 }
                 .toggleStyle(.button)
                 .buttonStyle(.plain)
@@ -625,7 +625,7 @@ struct PasswordListView: View {
                 Button(action: addPassword) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 20))
-                        .foregroundStyle(newPassword.isEmpty ? .tertiary : .blue)
+                        .foregroundStyle(newPassword.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Color.blue))
                 }
                 .buttonStyle(.plain)
                 .disabled(newPassword.isEmpty)

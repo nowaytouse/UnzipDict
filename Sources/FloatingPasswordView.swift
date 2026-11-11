@@ -23,7 +23,7 @@ struct FloatingPasswordView: View {
                 Button { isOneTime.toggle() } label: {
                     Image(systemName: isOneTime ? "flame.fill" : "flame")
                         .font(.system(size: 10))
-                        .foregroundStyle(isOneTime ? .orange : .tertiary)
+                        .foregroundStyle(isOneTime ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.tertiary))
                 }
                 .buttonStyle(.plain)
                 .help(isOneTime ? "单次密码" : "永久密码")
@@ -31,7 +31,8 @@ struct FloatingPasswordView: View {
                 Button(action: addPassword) {
                     Image(systemName: showSuccess ? "checkmark.circle.fill" : "plus.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundStyle(showSuccess ? .green : (password.isEmpty ? .tertiary : .blue))
+                        .foregroundStyle(showSuccess ? AnyShapeStyle(Color.green) :
+                            (password.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Color.blue)))
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(.plain)
