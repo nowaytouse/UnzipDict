@@ -41,10 +41,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "显示主窗口", action: #selector(showMainWindow), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "显示悬浮密码框", action: #selector(showFloating), keyEquivalent: "f"))
+        menu.addItem(NSMenuItem(title: L10n.text("menu.main"), action: #selector(showMainWindow), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: L10n.text("menu.floating"), action: #selector(showFloating), keyEquivalent: "f"))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "退出", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: L10n.text("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem?.menu = menu
     }
     

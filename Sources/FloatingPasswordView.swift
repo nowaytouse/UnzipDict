@@ -15,7 +15,7 @@ struct FloatingPasswordView: View {
                     .foregroundStyle(.quaternary)
                     .font(.system(size: 10))
 
-                TextField("输入密码...", text: $password)
+                TextField(L10n.text("password.prompt"), text: $password)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12, design: .monospaced))
                     .onSubmit { addPassword() }
@@ -26,7 +26,7 @@ struct FloatingPasswordView: View {
                         .foregroundStyle(isOneTime ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.tertiary))
                 }
                 .buttonStyle(.plain)
-                .help(isOneTime ? "单次密码" : "永久密码")
+                .help(isOneTime ? L10n.text("password.one_time") : L10n.text("password.permanent"))
 
                 Button(action: addPassword) {
                     Image(systemName: showSuccess ? "checkmark.circle.fill" : "plus.circle.fill")

@@ -39,12 +39,12 @@ struct UnzipTask: Identifiable {
     var outputPath: String? // 实际输出路径
     
     enum TaskStatus: String {
-        case pending = "等待中"
-        case extracting = "解压中"
-        case tryingPasswords = "尝试密码"
-        case success = "成功"
-        case failed = "失败"
-        case cancelled = "已取消"
+        case pending
+        case extracting
+        case tryingPasswords
+        case success
+        case failed
+        case cancelled
     }
     
     init(filePath: String) {
@@ -159,7 +159,7 @@ class UnzipEngine: ObservableObject {
         }
         
         if !filesToAdd.isEmpty {
-            log(.info, "命令行传入 \(filesToAdd.count) 个文件")
+            log(.info, L10n.text("log.cli_files", filesToAdd.count))
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.addFiles(filesToAdd)
             }
@@ -229,11 +229,11 @@ class UnzipEngine: ObservableObject {
         for path in paths {
             if fileManager.fileExists(atPath: path) {
                 sevenZipPath = path
-                log(.info, "找到 7z: \(path)")
+                log(.info, L10n.text("log.tool_found", path))
                 return
             }
         }
-        log(.warning, "未找到 7z，请安装: brew install p7zip")
+        log(.warning, L10n.text("log.tool_missing"))
     }
     
     // MARK: - 密码管理
@@ -246,7 +246,7 @@ class UnzipEngine: ObservableObject {
             return
         }
         passwords = loaded
-        log(.info, "加载 \(passwords.count) 个密码")
+        log(.info, L10n.text("log.loaded", passwords.count))
     }
     
     func savePasswords() {
@@ -263,7 +263,7 @@ class UnzipEngine: ObservableObject {
         // 检查重复
         let allPasswords = passwords + oneTimePasswords
         if allPasswords.contains(where: { $0.password == trimmed }) {
-            log(.info, "密码已存在: \(trimmed)")
+            log(.info, L10n.text("log.password_exists"))
             return
         }
         
@@ -271,10 +271,10 @@ class UnzipEngine: ObservableObject {
         
         if isOneTime {
             oneTimePasswords.insert(entry, at: 0)
-            log(.success, "添加单次密码: \(trimmed)")
+            log(.success, L10n.text("log.once_added"))
         } else {
             passwords.insert(entry, at: 0)
-            log(.success, "添加永久密码: \(trimmed)")
+            log(.success, L10n.text("log.permanent_added"))
         }
         savePasswords()
     }
@@ -386,7 +386,7 @@ class UnzipEngine: ObservableObject {
                 // 检查分卷压缩包
                 let (isMultiPart, isFirstPart) = isMultiPartArchive(url.path)
                 if isMultiPart && !isFirstPart {
-                    log(.info, "跳过非首包: \(url.lastPathComponent)")
+                    log(.info, L10n.text("log.volume_skipped", url.lastPathComponent))
                     continue
                 }
                 
@@ -421,14 +421,14 @@ class UnzipEngine: ObservableObject {
         let ext = url.pathExtension.lowercased()
         if ext == "exe" {
             task.isSelfExtract = true
-            log(.info, "检测到自解压: \(task.fileName)")
+            log(.info, L10n.text("log.self_extract", task.fileName))
         } else if isSteganography {
-            log(.info, "检测到隐写包: \(task.fileName)")
+            log(.info, L10n.text("log.hidden", task.fileName))
         }
         
         tasks.append(task)
         taskQueue.append(task)
-        log(.info, "添加任务: \(task.fileName)")
+        log(.info, L10n.text("log.added", task.fileName))
         
         // 动态解压模式
         if dynamicExtract && !isProcessing && !taskQueue.isEmpty {
@@ -473,7 +473,7 @@ class UnzipEngine: ObservableObject {
         // 初始化会话统计
         sessionStats = SessionStats(startTime: Date(), totalFiles: taskQueue.count)
         
-        log(.info, "开始处理 \(taskQueue.count) 个任务")
+        log(.info, L10n.text("log.started", taskQueue.count))
         processNextBatch()
     }
     
@@ -481,7 +481,7 @@ class UnzipEngine: ObservableObject {
         isProcessing = false
         stoppedForcefully = false
         taskQueue.removeAll()
-        log(.warning, "已停止处理")
+        log(.warning, L10n.text("log.stopped"))
     }
     
     // 强制停止 (原作者功能)
@@ -489,7 +489,7 @@ class UnzipEngine: ObservableObject {
         isProcessing = false
         stoppedForcefully = true
         taskQueue.removeAll()
-        log(.error, "强制停止")
+        log(.error, L10n.text("log.force_stop"))
     }
     
     // 重试失败的任务 (原作者功能)
@@ -503,7 +503,7 @@ class UnzipEngine: ObservableObject {
             updateTask(task)
         }
         if !failedTasks.isEmpty {
-            log(.info, "重试 \(failedTasks.count) 个失败任务")
+            log(.info, L10n.text("log.retried", failedTasks.count))
             startProcessing()
         }
     }
@@ -534,9 +534,9 @@ class UnzipEngine: ObservableObject {
                     // 更新会话统计
                     if let stats = sessionStats {
                         let elapsed = stats.formattedElapsedTime
-                        log(.success, "全部完成: 成功 \(totalSuccess), 失败 \(totalFailed), 耗时 \(elapsed)")
+                        log(.success, L10n.text("log.finished_time", totalSuccess, totalFailed, elapsed))
                     } else {
-                        log(.success, "全部完成: 成功 \(totalSuccess), 失败 \(totalFailed)")
+                        log(.success, L10n.text("log.finished", totalSuccess, totalFailed))
                     }
                 }
             }
@@ -574,7 +574,7 @@ class UnzipEngine: ObservableObject {
             task.endTime = Date()
             updateTask(task)
             totalSuccess += 1
-            log(.success, "\(task.fileName) - 无密码解压成功")
+            log(.success, L10n.text("log.extracted_open", task.fileName))
             return
         }
         
@@ -599,12 +599,12 @@ class UnzipEngine: ObservableObject {
             
             if await tryExtract(task.filePath, to: outputDir, password: password) {
                 task.status = .success
-                task.usedPassword = password.isEmpty ? "(无密码)" : password
+                task.usedPassword = password.isEmpty ? L10n.text("password.none") : password
                 task.endTime = Date()
                 updateTask(task)
                 totalSuccess += 1
                 if !password.isEmpty { recordSuccess(password: password) }
-                log(.success, "\(task.fileName) - 解压成功 [第\(index+1)次尝试]")
+                log(.success, L10n.text("log.extracted", task.fileName, index + 1))
                 
                 // 更新会话统计
                 updateSessionStats(success: true, duration: task.endTime!.timeIntervalSince(task.startTime!))
@@ -623,11 +623,11 @@ class UnzipEngine: ObservableObject {
         
         // 3. 全部失败
         task.status = .failed
-        task.error = "密码不在字典中"
+        task.error = L10n.text("task.password_missing")
         task.endTime = Date()
         updateTask(task)
         totalFailed += 1
-        log(.error, "\(task.fileName) - 解压失败")
+        log(.error, L10n.text("log.failed", task.fileName))
         
         // 更新会话统计
         updateSessionStats(success: false, duration: task.endTime!.timeIntervalSince(task.startTime!))
@@ -687,9 +687,9 @@ class UnzipEngine: ObservableObject {
         let url = URL(fileURLWithPath: path)
         do {
             try fileManager.trashItem(at: url, resultingItemURL: nil)
-            log(.info, "已移到回收站: \(url.lastPathComponent)")
+            log(.info, L10n.text("log.trashed", url.lastPathComponent))
         } catch {
-            log(.warning, "移到回收站失败: \(error.localizedDescription)")
+            log(.warning, L10n.text("log.trash_error", error.localizedDescription))
         }
     }
     
@@ -764,7 +764,7 @@ class UnzipEngine: ObservableObject {
                 let newPath = (directory as NSString).appendingPathComponent(fixedName)
                 do {
                     try fileManager.moveItem(atPath: fullPath, toPath: newPath)
-                    log(.info, "修复文件名: \(filename) → \(fixedName)")
+                    log(.info, L10n.text("log.renamed", filename, fixedName))
                 } catch {
                     // 忽略重命名失败
                 }
@@ -807,7 +807,7 @@ class UnzipEngine: ObservableObject {
     func extractNestedArchives(in directory: String, depth: Int = 0) async {
         guard recursiveExtract else { return }
         guard depth < maxRecursiveDepth else {
-            log(.warning, "达到最大递归层数: \(maxRecursiveDepth)")
+            log(.warning, L10n.text("log.depth_limit", maxRecursiveDepth))
             return
         }
         
@@ -826,7 +826,7 @@ class UnzipEngine: ObservableObject {
                 await extractNestedArchives(in: fullPath, depth: depth)
             } else if supportedExtensions.contains(ext) {
                 // 发现嵌套压缩包
-                log(.info, "发现嵌套压缩包: \(filename) [层级\(depth + 1)]")
+                log(.info, L10n.text("log.nested", filename, depth + 1))
                 
                 let nestedOutputDir = (fullPath as NSString).deletingPathExtension
                 
@@ -895,11 +895,11 @@ class UnzipEngine: ObservableObject {
         
         let seconds = Int(estimatedTimePerFile * Double(remaining))
         if seconds < 60 {
-            return "约\(seconds)秒"
+            return L10n.text("time.about_seconds", seconds)
         } else if seconds < 3600 {
-            return "约\(seconds / 60)分\(seconds % 60)秒"
+            return L10n.text("time.about_minutes_seconds", seconds / 60, seconds % 60)
         } else {
-            return "约\(seconds / 3600)时\((seconds % 3600) / 60)分"
+            return L10n.text("time.about_hours_minutes", seconds / 3600, (seconds % 3600) / 60)
         }
     }
     
@@ -979,12 +979,12 @@ class UnzipEngine: ObservableObject {
         }
         let content = lines.joined(separator: "\n")
         try? content.write(to: url, atomically: true, encoding: .utf8)
-        log(.success, "导出 \(passwords.count) 个密码")
+        log(.success, L10n.text("log.passwords_exported", passwords.count))
     }
     
     func importPasswords(from url: URL) {
         guard let content = try? String(contentsOf: url, encoding: .utf8) else {
-            log(.error, "无法读取密码文件")
+            log(.error, L10n.text("log.passwords_unreadable"))
             return
         }
         
@@ -1030,7 +1030,7 @@ class UnzipEngine: ObservableObject {
         }
         
         savePasswords()
-        log(.success, "导入 \(imported) 个新密码")
+        log(.success, L10n.text("log.passwords_imported", imported))
     }
 }
 
@@ -1081,11 +1081,11 @@ struct SessionStats {
     var formattedElapsedTime: String {
         let seconds = Int(elapsedTime)
         if seconds < 60 {
-            return "\(seconds)秒"
+            return L10n.text("time.seconds", seconds)
         } else if seconds < 3600 {
-            return "\(seconds / 60)分\(seconds % 60)秒"
+            return L10n.text("time.minutes_seconds", seconds / 60, seconds % 60)
         } else {
-            return "\(seconds / 3600)时\((seconds % 3600) / 60)分"
+            return L10n.text("time.hours_minutes", seconds / 3600, (seconds % 3600) / 60)
         }
     }
     
@@ -1095,9 +1095,9 @@ struct SessionStats {
         let remaining = avgTime * Double(totalFiles - processedFiles)
         let seconds = Int(remaining)
         if seconds < 60 {
-            return "约\(seconds)秒"
+            return L10n.text("time.about_seconds", seconds)
         } else {
-            return "约\(seconds / 60)分钟"
+            return L10n.text("time.about_minutes", seconds / 60)
         }
     }
 }

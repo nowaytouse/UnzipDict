@@ -70,7 +70,7 @@ struct GlassHeader: View {
             Spacer()
 
             HStack(spacing: 0) {
-                ForEach(Array(zip([0, 1, 2], [("任务", "list.bullet"), ("密码", "key.fill"), ("日志", "doc.text")])), id: \.0) { index, item in
+                ForEach(Array(zip([0, 1, 2], [(L10n.text("tabs.tasks"), "list.bullet"), (L10n.text("tabs.passwords"), "key.fill"), (L10n.text("tabs.logs"), "doc.text")])), id: \.0) { index, item in
                     GlassTab(title: item.0, icon: item.1, isSelected: selectedTab == index, animation: animation) {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selectedTab = index }
                     }
@@ -173,7 +173,7 @@ struct GlassDropZone: View {
                     .foregroundStyle(isDragging ? AnyShapeStyle(Color.blue) : AnyShapeStyle(.secondary))
                     .symbolEffect(.bounce, value: isDragging)
 
-                Text("拖放压缩文件")
+                Text(L10n.text("drop.title"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(isDragging ? .primary : .secondary)
 
@@ -225,9 +225,9 @@ struct TaskListView: View {
 
             if engine.tasks.isEmpty {
                 ContentUnavailableView {
-                    Label("暂无任务", systemImage: "tray")
+                    Label(L10n.text("tasks.empty"), systemImage: "tray")
                 } description: {
-                    Text("拖放压缩文件开始解压")
+                    Text(L10n.text("tasks.empty_hint"))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if viewMode == .list {
@@ -255,10 +255,10 @@ struct StatsBar: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 16) {
-                StatItem(label: "待处理", value: engine.pendingCount, color: .secondary)
-                StatItem(label: "处理中", value: engine.processingCount, color: .blue)
-                StatItem(label: "完成", value: engine.completedCount, color: .green)
-                StatItem(label: "失败", value: engine.failedCount, color: .red)
+                StatItem(label: L10n.text("tasks.pending"), value: engine.pendingCount, color: .secondary)
+                StatItem(label: L10n.text("tasks.processing"), value: engine.processingCount, color: .blue)
+                StatItem(label: L10n.text("tasks.complete"), value: engine.completedCount, color: .green)
+                StatItem(label: L10n.text("tasks.failed"), value: engine.failedCount, color: .red)
             }
 
             Spacer()
@@ -340,15 +340,15 @@ struct TaskCard: View {
                         .lineLimit(1)
 
                     if task.isSteganography {
-                        TagBadge(text: "隐写", color: .purple)
+                        TagBadge(text: L10n.text("tasks.stego"), color: .purple)
                     }
                     if task.isSelfExtract {
-                        TagBadge(text: "自解压", color: .orange)
+                        TagBadge(text: L10n.text("tasks.self_extract"), color: .orange)
                     }
                 }
 
                 HStack(spacing: 6) {
-                    Text(task.status.rawValue)
+                    Text(L10n.text("status.\(task.status.rawValue)"))
                         .font(.system(size: 10))
                         .foregroundStyle(statusColor)
 
@@ -470,7 +470,7 @@ struct TreeView: View {
     var groupedTasks: [String: [UnzipTask]] {
         Dictionary(grouping: engine.tasks) { task in
             let dir = (task.filePath as NSString).deletingLastPathComponent
-            return dir.isEmpty ? "根目录" : (dir as NSString).lastPathComponent
+            return dir.isEmpty ? L10n.text("tasks.root") : (dir as NSString).lastPathComponent
         }
     }
 
@@ -603,7 +603,7 @@ struct PasswordListView: View {
                     Image(systemName: "plus")
                         .font(.system(size: 12))
                         .foregroundStyle(.tertiary)
-                    TextField("添加密码...", text: $newPassword)
+                    TextField(L10n.text("password.add"), text: $newPassword)
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .focused($isFocused)
@@ -620,7 +620,7 @@ struct PasswordListView: View {
                 }
                 .toggleStyle(.button)
                 .buttonStyle(.plain)
-                .help(isOneTime ? "单次密码" : "永久密码")
+                .help(isOneTime ? L10n.text("password.one_time") : L10n.text("password.permanent"))
 
                 Button(action: addPassword) {
                     Image(systemName: "arrow.up.circle.fill")
@@ -636,7 +636,7 @@ struct PasswordListView: View {
             ScrollView {
                 LazyVStack(spacing: 14) {
                     if !engine.cachePasswords.isEmpty {
-                        PasswordGroup(title: "缓存", subtitle: "最近成功", icon: "bolt.fill", color: .yellow) {
+                        PasswordGroup(title: L10n.text("password.cache"), subtitle: L10n.text("password.recent"), icon: "bolt.fill", color: .yellow) {
                             ForEach(engine.cachePasswords, id: \.self) { pw in
                                 PasswordItem(password: pw, badge: "⚡", badgeColor: .yellow)
                             }
@@ -644,16 +644,16 @@ struct PasswordListView: View {
                     }
 
                     if !engine.oneTimePasswords.isEmpty {
-                        PasswordGroup(title: "单次", subtitle: "用后即焚", icon: "flame.fill", color: .orange) {
+                        PasswordGroup(title: L10n.text("password.once"), subtitle: L10n.text("password.after_use"), icon: "flame.fill", color: .orange) {
                             ForEach(engine.oneTimePasswords) { entry in
-                                PasswordItem(password: entry.password, badge: entry.markedForDeletion ? "待删" : "🔥", badgeColor: .orange)
+                                PasswordItem(password: entry.password, badge: entry.markedForDeletion ? L10n.text("password.delete_pending") : "🔥", badgeColor: .orange)
                             }
                         }
                     }
 
-                    PasswordGroup(title: "永久", subtitle: "\(engine.passwords.count)个", icon: "key.fill", color: .blue) {
+                    PasswordGroup(title: L10n.text("password.permanent_list"), subtitle: L10n.text("password.count", engine.passwords.count), icon: "key.fill", color: .blue) {
                         ForEach(engine.passwords) { entry in
-                            PasswordItem(password: entry.password, badge: entry.successCount > 0 ? "\(entry.successCount)次" : nil, badgeColor: .green)
+                            PasswordItem(password: entry.password, badge: entry.successCount > 0 ? L10n.text("password.success_count", entry.successCount) : nil, badgeColor: .green)
                         }
                     }
                 }
@@ -727,10 +727,10 @@ struct LogListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("日志")
+                Text(L10n.text("tabs.logs"))
                     .font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Button("清空") { engine.clearLogs() }
+                Button(L10n.text("logs.clear")) { engine.clearLogs() }
                     .font(.system(size: 11))
                     .buttonStyle(.plain)
                     .foregroundStyle(.tertiary)
@@ -740,7 +740,7 @@ struct LogListView: View {
 
             if engine.logs.isEmpty {
                 ContentUnavailableView {
-                    Label("暂无日志", systemImage: "doc.text")
+                    Label(L10n.text("logs.empty"), systemImage: "doc.text")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -854,7 +854,7 @@ struct GlassControlBar: View {
                     HStack(spacing: 5) {
                         Image(systemName: "stop.fill")
                             .font(.system(size: 10))
-                        Text("停止")
+                        Text(L10n.text("action.stop"))
                             .font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundStyle(.white)
@@ -868,7 +868,7 @@ struct GlassControlBar: View {
                     HStack(spacing: 5) {
                         Image(systemName: "play.fill")
                             .font(.system(size: 10))
-                        Text("开始")
+                        Text(L10n.text("action.start"))
                             .font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundStyle(.white)
@@ -907,56 +907,56 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("设置")
+                Text(L10n.text("settings.title"))
                     .font(.system(size: 14, weight: .bold))
 
-                SettingGroup(title: "性能", icon: "cpu", color: .blue) {
+                SettingGroup(title: L10n.text("settings.performance"), icon: "cpu", color: .blue) {
                     HStack {
-                        Text("并发数")
+                        Text(L10n.text("settings.concurrency"))
                         Spacer()
                         Stepper("\(engine.maxConcurrent)", value: $engine.maxConcurrent, in: 1...8)
                             .labelsHidden()
                     }
-                    Toggle("动态解压", isOn: $engine.dynamicExtract)
+                    Toggle(L10n.text("settings.dynamic"), isOn: $engine.dynamicExtract)
                 }
 
-                SettingGroup(title: "检测", icon: "magnifyingglass", color: .purple) {
-                    Toggle("智能排序", isOn: $engine.smartOrder)
-                    Toggle("隐写包检测", isOn: $engine.detectSteganography)
-                    Toggle("强制隐写检测", isOn: $engine.forceStegoDetect)
-                    Toggle("强制自解压检测", isOn: $engine.forceSelfExtractDetect)
-                    Toggle("修复乱码文件名", isOn: $engine.fixEncoding)
+                SettingGroup(title: L10n.text("settings.detection"), icon: "magnifyingglass", color: .purple) {
+                    Toggle(L10n.text("settings.smart_order"), isOn: $engine.smartOrder)
+                    Toggle(L10n.text("settings.detect_stego"), isOn: $engine.detectSteganography)
+                    Toggle(L10n.text("settings.force_stego"), isOn: $engine.forceStegoDetect)
+                    Toggle(L10n.text("settings.force_self_extract"), isOn: $engine.forceSelfExtractDetect)
+                    Toggle(L10n.text("settings.fix_encoding"), isOn: $engine.fixEncoding)
                 }
 
-                SettingGroup(title: "递归", icon: "arrow.triangle.2.circlepath", color: .orange) {
-                    Toggle("递归解压嵌套包", isOn: $engine.recursiveExtract)
+                SettingGroup(title: L10n.text("settings.recursion"), icon: "arrow.triangle.2.circlepath", color: .orange) {
+                    Toggle(L10n.text("settings.nested"), isOn: $engine.recursiveExtract)
                     if engine.recursiveExtract {
                         HStack {
-                            Text("最大层数")
+                            Text(L10n.text("settings.depth"))
                             Spacer()
                             Stepper("\(engine.maxRecursiveDepth)", value: $engine.maxRecursiveDepth, in: 1...20)
                                 .labelsHidden()
                         }
                     }
-                    Toggle("使用临时目录", isOn: $engine.useTempDirectory)
+                    Toggle(L10n.text("settings.temporary"), isOn: $engine.useTempDirectory)
                 }
 
-                SettingGroup(title: "清理", icon: "trash", color: .red) {
-                    Toggle("成功后移到回收站", isOn: $engine.autoCleanup)
-                    Button("清理单次密码") { engine.cleanupOneTimePasswords() }
-                    Button("清空任务列表") { engine.clearTasks() }
+                SettingGroup(title: L10n.text("settings.cleanup"), icon: "trash", color: .red) {
+                    Toggle(L10n.text("settings.trash"), isOn: $engine.autoCleanup)
+                    Button(L10n.text("settings.clear_one_time")) { engine.cleanupOneTimePasswords() }
+                    Button(L10n.text("settings.clear_tasks")) { engine.clearTasks() }
                         .disabled(engine.isProcessing)
                 }
 
-                SettingGroup(title: "密码", icon: "key", color: .cyan) {
-                    Button("导入密码...") { importPasswords() }
-                    Button("导出密码...") { exportPasswords() }
+                SettingGroup(title: L10n.text("tabs.passwords"), icon: "key", color: .cyan) {
+                    Button(L10n.text("settings.import_passwords")) { importPasswords() }
+                    Button(L10n.text("settings.export_passwords")) { exportPasswords() }
                 }
 
-                SettingGroup(title: "操作", icon: "arrow.clockwise", color: .green) {
-                    Button("重试失败任务") { engine.retryFailed() }
+                SettingGroup(title: L10n.text("settings.actions"), icon: "arrow.clockwise", color: .green) {
+                    Button(L10n.text("settings.retry")) { engine.retryFailed() }
                         .disabled(engine.failedCount == 0)
-                    Button("保存设置") { engine.saveSettings() }
+                    Button(L10n.text("settings.save")) { engine.saveSettings() }
                 }
             }
             .font(.system(size: 11))
@@ -1016,27 +1016,27 @@ struct UpdateLogView: View {
 
     let changelog: [(version: String, date: String, changes: [String])] = [
         ("1.1.0", "2025-12-10", [
-            "🎨 全新液态玻璃 UI 设计",
-            "✨ MeshGradient 动态背景",
-            "✨ 优化视觉层次和间距",
-            "✨ 更流畅的动画效果",
-            "✨ 数字过渡动画"
+            L10n.text("changes.glass"),
+            L10n.text("changes.gradient"),
+            L10n.text("changes.layout"),
+            L10n.text("changes.motion"),
+            L10n.text("changes.count")
         ]),
         ("1.0.0", "2025-12-10", [
-            "🎉 首个 macOS 版本发布",
-            "✨ 4层密码队列",
-            "✨ 智能密码排序",
-            "✨ 隐写包检测",
-            "✨ 递归解压嵌套包",
-            "✨ 乱码文件名修复",
-            "✨ 悬浮密码输入窗口"
+            L10n.text("changes.first"),
+            L10n.text("changes.queue"),
+            L10n.text("changes.sort"),
+            L10n.text("changes.hidden"),
+            L10n.text("changes.nested"),
+            L10n.text("changes.encoding"),
+            L10n.text("changes.floating")
         ])
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("更新日志", systemImage: "sparkles")
+                Label(L10n.text("changes.title"), systemImage: "sparkles")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.primary)
                 Spacer()

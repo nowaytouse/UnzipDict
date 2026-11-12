@@ -8,7 +8,9 @@ let package = Package(
         .executableTarget(
             name: "UnzipDict",
             path: "Sources",
+            resources: [.process("Resources")],
             swiftSettings: [.unsafeFlags(["-parse-as-library"])]
-        )
+        ),
+        .testTarget(name: "UnzipDictTests", dependencies: ["UnzipDict"], path: "Tests")
     ]
 )

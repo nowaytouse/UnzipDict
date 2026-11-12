@@ -35,9 +35,13 @@ open .build/release/UnzipDict
 ## Usage
 
 1. **Drag & Drop**: Drop archive files or folders into the window
-2. **Start**: Click "开始" (Start) button
+2. **Start**: Click the Start button
 3. **Floating Input**: Use menu bar icon to show floating password input
 4. **Monitor**: Track progress in Tasks/Passwords/Logs tabs
+
+### Interface languages
+
+The app uses Simplified Chinese when macOS's preferred language is Chinese and English otherwise. Edit matching entries in `Sources/Resources/en.json` and `Sources/Resources/zh-CN.json` together. Keep the keys and format arguments aligned, then run `swift test`.
 
 ## Password Management
 
@@ -173,6 +177,10 @@ open .build/release/UnzipDict
 2. **开始**: 点击「开始解压」按钮
 3. **悬浮框**: 通过菜单栏图标显示悬浮密码输入框
 4. **监控**: 在「任务」「密码」「日志」标签页查看进度
+
+### 界面语言
+
+macOS 首选语言为中文时，应用使用简体中文，其他语言默认显示英文。维护文案时同步修改 `Sources/Resources/en.json` 和 `Sources/Resources/zh-CN.json`，保留一致的键及格式参数，然后运行 `swift test`。
 
 ## 密码管理
 
