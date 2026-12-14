@@ -25,10 +25,14 @@
 
 ## Installation
 
+Install [Smart Build](https://github.com/nowaytouse/smart-build) with Cargo once per `SmartBuild.lock` revision. It builds the Swift package and verifies both locale files.
+
 ```bash
 git clone https://github.com/nowaytouse/UnzipDict.git
 cd UnzipDict
-swift build -c release
+cargo install --locked --git https://github.com/nowaytouse/smart-build.git --rev "$(cat SmartBuild.lock)" smart-build
+smart-build
+smart-build --check
 open .build/release/UnzipDict
 ```
 
@@ -164,10 +168,14 @@ MIT
 
 ## 安装
 
+首次使用或 `SmartBuild.lock` 更新后，用 Cargo 安装固定版本的 [Smart Build](https://github.com/nowaytouse/smart-build)。它会调用 SwiftPM 并检查中英文资源。
+
 ```bash
 git clone https://github.com/nowaytouse/UnzipDict.git
 cd UnzipDict
-swift build -c release
+cargo install --locked --git https://github.com/nowaytouse/smart-build.git --rev "$(cat SmartBuild.lock)" smart-build
+smart-build
+smart-build --check
 open .build/release/UnzipDict
 ```
 
