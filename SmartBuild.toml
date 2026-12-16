@@ -1,5 +1,5 @@
+minimum_smart_build = "0.6.0"
 jobs = 2
-inputs = ["SmartBuild.lock"]
 
 [swift_package]
 product = "UnzipDict"
